@@ -1,0 +1,4 @@
+code,name,price,parent_code,parent_name,image_path
+PART-001,示例螺丝,0.25,ASM-1001,示例总成,data/images/PART-001.jpg
+PART-002,示例垫片,0.18,ASM-1001,示例总成,data/images/PART-002.jpg
+PART-003,示例卡扣,1.20,ASM-1002,示例支架组件,data/images/PART-003.jpg

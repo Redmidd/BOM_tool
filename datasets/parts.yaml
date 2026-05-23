@@ -1,0 +1,9 @@
+path: ./datasets/parts
+train: images/train
+val: images/val
+
+# 这里的类别名必须和 inventory.csv 里的 code 一致。
+names:
+  0: PART-001
+  1: PART-002
+  2: PART-003
