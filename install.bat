@@ -47,13 +47,12 @@ if errorlevel 1 (
 )
 
 echo.
-echo [4/4] Creating double-click start file...
-(
-    echo @echo off
-    echo cd /d "%%~dp0"
-    echo ".venv\Scripts\python.exe" -m streamlit run app.py --server.address 0.0.0.0 --server.port 8502 --server.headless true --browser.gatherUsageStats false
-    echo pause
-) > start_app.bat
+echo [4/4] Checking start file...
+if exist "start_app.bat" (
+    echo start_app.bat is ready.
+) else (
+    echo [WARN] start_app.bat was not found.
+)
 
 echo.
 echo Installation finished.

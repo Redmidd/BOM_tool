@@ -16,6 +16,7 @@
 - `train_parts.py`：训练脚本。
 - `tools/check_setup.py`：检查依赖、模型、库存表和照片路径。
 - `tools/build_cls_dataset.py`：从库存表里的照片生成分类训练集。
+- `tools/check_detect_dataset.py`：检查检测模型训练数据和标注格式。
 - `models/best.pt`：默认模型路径，需要你训练后放进来。
 
 ## 库存表格式
@@ -39,7 +40,7 @@ Windows 上可以直接双击：
 install.bat
 ```
 
-它会自动创建 `.venv`、安装依赖库，并生成 `start_app.bat`。安装完成后双击 `start_app.bat` 就能启动。
+它会自动创建 `.venv`、安装依赖库。安装完成后双击 `start_app.bat` 就能启动。
 
 手动安装命令如下：
 
@@ -50,6 +51,14 @@ python -m pip install -r requirements.txt
 ```
 
 ## 运行
+
+Windows 上直接双击：
+
+```text
+start_app.bat
+```
+
+或者手动运行：
 
 ```powershell
 streamlit run app.py
@@ -145,7 +154,22 @@ python train_parts.py --data datasets/parts_cls --model yolo11n-cls.pt --task cl
 5. 等日志里出现训练完成后，点击 `使用最新 best.pt 作为识别模型`。
 6. 回到 `照片识别` 上传照片测试。
 
-如果一张照片里会同时出现多个配件，需要用检测模型。按 YOLO 检测数据集格式准备图片和标注：
+如果一张照片里会同时出现多个配件，需要用检测模型。检测模型能在同一张图里框出多个配件，并分别返回编码。
+
+检测模型需要先给图片做框选标注。可以用 LabelImg、CVAT、Roboflow 等工具导出 YOLO 格式。每张图片对应一个同名 `.txt` 标注文件，每一行格式如下：
+
+```text
+类别编号 中心点x 中心点y 宽 高
+```
+
+坐标都必须是 0 到 1 之间的比例值，例如：
+
+```text
+0 0.512 0.438 0.220 0.180
+2 0.225 0.650 0.120 0.090
+```
+
+按 YOLO 检测数据集格式准备图片和标注：
 
 ```text
 datasets/parts/
@@ -156,6 +180,12 @@ datasets/parts/
 ```
 
 标注文件里的类别编号要对应 `datasets/parts.yaml` 的 `names`，并且 `names` 的值要等于 `inventory.csv` 的配件编码。
+
+训练前检查检测数据集：
+
+```powershell
+python tools/check_detect_dataset.py
+```
 
 训练：
 
@@ -170,3 +200,9 @@ models/best.pt
 ```
 
 然后重新运行 `streamlit run app.py`。
+
+实际选择建议：
+
+- 一张照片通常只有一个配件：用分类模型，采集和训练都更简单。
+- 一张照片经常有多个配件：用检测模型，但必须做框选标注。
+- 如果只是查上层编码下有哪些下层配件，不需要训练检测模型，直接维护 `inventory.csv` 即可。
